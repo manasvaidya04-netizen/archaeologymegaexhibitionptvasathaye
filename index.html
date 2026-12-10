@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Archaeology Mega Exhibition</title>
+<meta name="description" content="PTVA's Sathaye College presents the Archaeology Mega Exhibition — enter to write your name in ancient scripts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='80'%3E%F0%9F%8F%BA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; height:100%; width:100%; background:#000; overflow:hidden;
+    font-family:"Noto Serif", Georgia, serif;
+  }
+  body{
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+
+  /* faint sandy haze across the whole screen, breathing slowly */
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:1;
+    background:
+      radial-gradient(ellipse at 50% 85%, rgba(201,138,62,.16), transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,.6) 100%);
+    animation: haze 7s ease-in-out infinite;
+  }
+  @keyframes haze{
+    0%,100%{ opacity:.7; }
+    50%{ opacity:1; }
+  }
+
+  .stage{
+    position:relative;
+    width:min(86vw, 430px);
+    aspect-ratio:1080/1350;
+    z-index:2;
+  }
+  .stage.revealed{ cursor:pointer; }
+
+  /* the clipping window the logo rises up through — only this part crops */
+  .frame{
+    position:absolute; inset:0; overflow:hidden; border-radius:2px;
+  }
+
+  .logo-img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:contain; display:block;
+    animation: riseUp 2.7s cubic-bezier(.19,1,.22,1) forwards;
+  }
+  @keyframes riseUp{
+    0%{ transform:translateY(100%); }
+    82%{ transform:translateY(-1.5%); }
+    100%{ transform:translateY(0%); }
+  }
+  .stage.skipped .logo-img{ animation:none; transform:translateY(0); }
+
+  /* the sand bank the logo pushes up through, with a jagged dune-like edge */
+  .sandbed{
+    position:absolute; left:0; right:0; bottom:0; height:32%;
+    background:linear-gradient(to top, #241a10 0%, #6b4a2a 38%, #c98a3e 70%, rgba(201,138,62,0) 100%);
+    clip-path:polygon(0% 42%, 8% 24%, 16% 46%, 24% 18%, 32% 40%, 40% 14%, 48% 44%,
+                       56% 20%, 64% 42%, 72% 16%, 80% 46%, 88% 22%, 96% 40%, 100% 18%,
+                       100% 100%, 0% 100%);
+    transform-origin:bottom;
+    animation: settle 2.9s ease-in forwards .55s;
+    animation-fill-mode: backwards, forwards;
+  }
+  @keyframes settle{
+    0%{ opacity:1; transform:scaleY(1); }
+    65%{ opacity:.95; transform:scaleY(.9); }
+    100%{ opacity:0; transform:scaleY(.25); }
+  }
+  .stage.skipped .sandbed{ animation:none; opacity:0; }
+
+  /* rising dust / sand motes, concentrated near the ground line */
+  .motes{ position:absolute; inset:0; overflow:visible; pointer-events:none; z-index:3; }
+  .mote{
+    position:absolute; bottom:14%; border-radius:50%;
+    background:radial-gradient(circle, rgba(222,184,135,.95), rgba(201,138,62,0) 70%);
+    opacity:0; animation: rise 4.2s ease-out infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(10px) scale(.4); opacity:0; }
+    12%{ opacity:.9; }
+    65%{ opacity:.35; }
+    100%{ transform:translateY(-220px) scale(1); opacity:0; }
+  }
+
+  .enter-wrap{
+    position:absolute; left:0; right:0; bottom:-3.6rem;
+    text-align:center; z-index:4;
+    opacity:0; transform:translateY(8px);
+    transition:opacity 1s ease, transform 1s ease;
+    pointer-events:none;
+  }
+  .stage.revealed .enter-wrap{ opacity:1; transform:translateY(0); pointer-events:auto; }
+
+  .enter-label{
+    font-family:"Cinzel", serif; letter-spacing:.22em; font-size:.8rem;
+    color:#e6c27a; text-transform:uppercase;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:.55; } 50%{ opacity:1; }
+  }
+  .enter-sub{
+    margin-top:.45rem; font-size:.72rem; color:#b2a492; letter-spacing:.04em;
+  }
+
+  .credit{
+    position:fixed; left:0; right:0; bottom:env(safe-area-inset-bottom, 18px);
+    text-align:center; z-index:4; color:#7a6f63; font-size:.7rem;
+    letter-spacing:.03em; opacity:0; transition:opacity 1.4s ease 1s;
+  }
+  .credit.show{ opacity:1; }
+
+  .skip{
+    position:fixed; top:calc(env(safe-area-inset-top,0px) + 16px); right:16px;
+    z-index:5; background:none; border:1px solid rgba(178,164,146,.4);
+    color:#b2a492; font:inherit; font-size:.7rem; letter-spacing:.05em;
+    padding:.35rem .8rem; border-radius:20px; cursor:pointer; opacity:.7;
+  }
+  .skip:hover{ opacity:1; }
+</style>
+</head>
+<body>
+
+<button class="skip" id="skipBtn" aria-label="Skip intro">Skip ▸</button>
+
+<div class="stage" id="stage">
+  <div class="frame">
+    <img class="logo-img" src="assets/logo-poster.jpg" alt="Archaeology Mega Exhibition">
+    <div class="sandbed"></div>
+  </div>
+
+  <div class="motes" id="motes"></div>
+
+  <div class="enter-wrap">
+    <div class="enter-label">Tap to Enter</div>
+    <div class="enter-sub">the Archaeology Mega Exhibition</div>
+  </div>
+</div>
+
+<div class="credit" id="credit">
+  PTVA's Sathaye College (Autonomous) · Dept. of Ancient Indian Culture &amp; Archaeology
+</div>
+
+<script>
+  // Where "Tap to Enter" leads — the name-in-ancient-scripts generator,
+  // now hosted as a page of this same site.
+  const DESTINATION = 'generator/';
+
+  const stage = document.getElementById('stage');
+  const credit = document.getElementById('credit');
+  const motesEl = document.getElementById('motes');
+  const skipBtn = document.getElementById('skipBtn');
+
+  // Scatter a handful of rising sand motes at randomised positions/timings
+  // near the ground line, so the reveal never looks identical twice.
+  const MOTE_COUNT = 16;
+  for(let i = 0; i < MOTE_COUNT; i++){
+    const m = document.createElement('div');
+    m.className = 'mote';
+    const size = 3 + Math.random() * 5;
+    m.style.width = size + 'px';
+    m.style.height = size + 'px';
+    m.style.left = (10 + Math.random() * 80) + '%';
+    m.style.animationDelay = (Math.random() * 3.6) + 's';
+    m.style.animationDuration = (3.2 + Math.random() * 2.2) + 's';
+    motesEl.appendChild(m);
+  }
+
+  function reveal(){
+    if(stage.classList.contains('revealed')) return;
+    stage.classList.add('revealed');
+    credit.classList.add('show');
+  }
+
+  function goIn(){
+    window.location.href = DESTINATION;
+  }
+
+  // The logo rises (2.7s) and the sand finishes settling away shortly after
+  // (starts at .55s, runs 2.9s) — reveal the entry prompt once both are done.
+  setTimeout(reveal, 3500);
+
+  stage.addEventListener('click', () => { if(stage.classList.contains('revealed')) goIn(); });
+  stage.addEventListener('keyup', (e) => { if(e.key === 'Enter' && stage.classList.contains('revealed')) goIn(); });
+  skipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stage.classList.add('skipped');
+    reveal();
+  });
+
+  stage.tabIndex = 0;
+</script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name in Brahmi</title>
+<meta name="description" content="Type a name and see it rendered in Brahmi, Grantha, Modi or Kharoshthi, with proper conjunct-consonant stacking and a printable souvenir layout.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='80'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Brahmi&family=Noto+Sans+Grantha&family=Noto+Sans+Modi&family=Noto+Sans+Kharoshthi&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf6ef; --panel:#ffffff; --ink:#2a2420; --muted:#7a6f63;
+    --accent:#8c4a2f; --accent2:#c98a3e; --border:#e4d9c8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1b1713; --panel:#241f19; --ink:#f1e9dd; --muted:#b2a492;
+      --accent:#e3a06c; --accent2:#e6c27a; --border:#3a322a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1b1713; --panel:#241f19; --ink:#f1e9dd; --muted:#b2a492;
+    --accent:#e3a06c; --accent2:#e6c27a; --border:#3a322a;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Serif", Georgia, serif;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    display:flex; justify-content:center;
+  }
+  .wrap{ width:100%; max-width:640px; padding:2.2rem 1.3rem 3rem; }
+  h1{ font-size:1.5rem; margin:0 0 .25rem; letter-spacing:.02em; }
+  .sub{ color:var(--muted); font-size:.92rem; margin:0 0 1.6rem; line-height:1.5; }
+  label{ font-size:.85rem; color:var(--muted); display:block; margin-bottom:.4rem; }
+  input[type=text]{
+    width:100%; font:inherit; font-size:1.15rem; padding:.75rem .9rem;
+    border:1px solid var(--border); border-radius:10px;
+    background:var(--panel); color:var(--ink); outline:none;
+  }
+  input[type=text]:focus{ border-color:var(--accent); }
+  .card{
+    margin-top:1.4rem; background:var(--panel); border:1px solid var(--border);
+    border-radius:14px; padding:1.6rem 1.3rem; min-height:7.5rem;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+  }
+  .script-out{
+    font-size:3.1rem; line-height:1.5; word-break:break-word; color:var(--accent);
+  }
+  .card.rtl{ direction:rtl; text-align:right; }
+  select{
+    width:100%; font:inherit; font-size:1rem; padding:.7rem .9rem;
+    border:1px solid var(--border); border-radius:10px;
+    background:var(--panel); color:var(--ink); outline:none; margin-bottom:1.2rem;
+  }
+  select:focus{ border-color:var(--accent); }
+  .jodak{
+    display:inline-flex; flex-direction:column; align-items:center;
+    justify-content:flex-end; vertical-align:bottom; line-height:0.8;
+    margin:0 .02em;
+  }
+  .jd-sub{ font-size:0.6em; line-height:0.85; opacity:.92; }
+  .jd-base{ font-size:1em; line-height:0.85; }
+  .placeholder{ color:var(--muted); font-size:.95rem; font-family:inherit; }
+  .breakdown{ margin-top:.9rem; font-size:.85rem; color:var(--muted); text-align:center; }
+  .copyrow{ display:flex; gap:.5rem; justify-content:center; margin-top:.7rem; }
+  .copy-btn{
+    font:inherit; font-size:.78rem; background:none; border:1px solid var(--border);
+    color:var(--accent2); border-radius:7px; padding:.3rem .7rem; cursor:pointer;
+  }
+  .copy-btn:active{ opacity:.7; }
+  .print-btn{
+    font:inherit; font-size:.78rem; font-weight:600; background:var(--accent);
+    color:#fff; border:none; border-radius:7px; padding:.3rem .85rem; cursor:pointer;
+  }
+  .print-btn:active{ opacity:.8; }
+  .email-btn{
+    font:inherit; font-size:.78rem; background:none; border:1px solid var(--accent2);
+    color:var(--accent2); border-radius:7px; padding:.3rem .7rem; cursor:pointer;
+  }
+  .email-btn:active{ opacity:.7; }
+  .sms-btn{
+    font:inherit; font-size:.78rem; background:none; border:1px solid var(--muted);
+    color:var(--ink); border-radius:7px; padding:.3rem .7rem; cursor:pointer;
+  }
+  .sms-btn:active{ opacity:.7; }
+  .copyrow{ flex-wrap:wrap; }
+  .contact-row{ display:flex; gap:.5rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; }
+  .contact-row input{
+    font:inherit; font-size:.85rem; padding:.5rem .7rem; width:auto; flex:1 1 180px;
+    max-width:220px; border:1px solid var(--border); border-radius:8px;
+    background:var(--panel); color:var(--ink); outline:none;
+  }
+  .contact-row input:focus{ border-color:var(--accent); }
+  .print-only-name{ display:none; }
+  .letterhead{
+    text-align:center; border-bottom:1px solid var(--border);
+    padding-bottom:1.1rem; margin-bottom:1.6rem;
+  }
+  .lh-college{ font-size:1.05rem; font-weight:700; letter-spacing:.01em; }
+  .lh-dept{ font-size:.85rem; color:var(--muted); margin-top:.15rem; line-height:1.4; }
+  .lh-co{ font-size:.72rem; color:var(--muted); margin-top:.8rem; }
+  .lh-orgs{ font-size:.72rem; color:var(--muted); line-height:1.65; margin-top:.25rem; }
+  .lh-jointly{ font-size:.72rem; color:var(--muted); margin-top:.7rem; }
+  .lh-event{ font-size:1.25rem; font-weight:700; color:var(--accent); margin-top:.15rem; letter-spacing:.02em; }
+  .print-hint{ text-align:center; font-size:.78rem; color:var(--muted); margin-top:1.1rem; }
+  @media print{
+    .theme-btn, label, input[type=text], select, details, .print-hint, .copyrow, .print-row{ display:none !important; }
+    body{ background:#fff; }
+    .wrap{ max-width:100%; padding:.4rem; }
+    .sub{ display:none; }
+    h1{ display:none; }
+    .card{ border:none; padding:.5rem; }
+    .script-out{ color:#000; }
+    .letterhead{ color:#000; }
+    .lh-dept, .lh-co, .lh-orgs, .lh-jointly{ color:#333; }
+    .print-only-name{
+      display:block; font-size:1.15rem; color:#333; text-align:center;
+      margin:1.4rem 0 .5rem; font-family:"Noto Serif", Georgia, serif;
+    }
+  }
+  details{ margin-top:1.8rem; border-top:1px solid var(--border); padding-top:1rem; }
+  summary{ cursor:pointer; color:var(--accent2); font-size:.88rem; }
+  .note{ font-size:.85rem; color:var(--muted); line-height:1.6; margin-top:.8rem; }
+  .theme-btn{
+    position:fixed; top:calc(env(safe-area-inset-top,0px) + 14px); right:14px;
+    background:var(--panel); border:1px solid var(--border); color:var(--ink);
+    border-radius:8px; padding:.35rem .6rem; font-size:.8rem; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn">◐ theme</button>
+<div class="wrap">
+  <div class="letterhead">
+    <div class="lh-college">PTVA's Sathaye College (Autonomous)</div>
+    <div class="lh-dept">Department of Ancient Indian Culture &amp; Archaeology<br>and<br>Department of Buddhist Studies</div>
+    <div class="lh-co">Co-organised by the</div>
+    <div class="lh-orgs">
+      Ministry of Tourism, Government of India<br>
+      Archaeological Survey of India (Mumbai Circle)<br>
+      The Asiatic Society of Mumbai<br>
+      University of Mumbai's Garware Institute of Career Education and Development<br>
+      Itihas Sankalan Samiti (Konkan Prant)<br>
+      Indian Numismatics, Historical and Cultural Research Foundation<br>
+      Shivagarjana Prathisthan
+    </div>
+    <div class="lh-jointly">Jointly Organises</div>
+    <div class="lh-event">Archaeology Mega Exhibition</div>
+  </div>
+
+  <h1>Your name, in ancient scripts</h1>
+  <p class="sub">Type a name and see a phonetic rendering of it in one of four historical Indic scripts. This is an approximate sound-based mapping, not a formal transliteration standard.</p>
+
+  <label for="nameInput">Your name (English letters)</label>
+  <input type="text" id="nameInput" placeholder="e.g. Manas" autocomplete="off" autocapitalize="words">
+
+  <label for="scriptSelect">Script</label>
+  <select id="scriptSelect">
+    <option value="brahmi">Brahmi — 3rd c. BCE–5th c. CE, ancestor of Devanagari</option>
+    <option value="grantha">Grantha — 6th–19th c. CE, Tamil Nadu &amp; Kerala</option>
+    <option value="modi">Modi — Marathi's historical cursive script</option>
+    <option value="kharoshthi">Kharoshthi — Gandhara, written right to left</option>
+  </select>
+
+  <div class="card" id="outCard"><span class="placeholder">Start typing above…</span></div>
+  <div class="print-only-name" id="printOriginalName"></div>
+  <div class="contact-row" id="contactRow" style="display:none;">
+    <input type="email" id="emailTo" placeholder="recipient's email" autocomplete="off">
+    <input type="tel" id="phoneTo" placeholder="recipient's phone" autocomplete="off">
+  </div>
+  <div class="copyrow" id="copyRow" style="display:none;">
+    <button class="copy-btn" id="copyBtn">Copy text</button>
+    <button class="print-btn" id="printBtn">Print Name</button>
+    <button class="email-btn" id="emailBtn">Email it</button>
+    <button class="sms-btn" id="smsBtn">Text it</button>
+  </div>
+  <div class="breakdown" id="breakdown"></div>
+  <p class="print-hint">Click <strong>Print Name</strong> above to print this badge or save it as a PDF from your browser's print dialog.</p>
+
+  <details>
+    <summary>How this works</summary>
+    <p class="note">
+      Brahmi, Grantha and Modi are abugidas: each consonant letter carries a built-in "a" sound, which is replaced by a vowel sign when a different vowel follows, and cancelled by a virama when no vowel follows at all. Kharoshthi works a little differently (see below). This tool breaks your name into syllable-sized sounds using English spelling patterns and maps each one to its nearest letter or sign in that script's own Unicode block: Brahmi (U+11000–U+1107F), Grantha (U+11300–U+1137F), Modi (U+11600–U+1165F), Kharoshthi (U+10A00–U+10A5F).
+    </p>
+    <p class="note">
+      <strong style="color:var(--ink);">On conjuncts:</strong> when two or more consonants land next to each other with no vowel between them, the Unicode Standard says they should render as a vertical stack with the virama hidden — the way conjuncts (jodakshara) look in real epigraphy for all four of these scripts. No current browser font actually does this for any of them (a known, unresolved gap in the Noto historical-script fonts), so this tool stacks the letters itself with CSS: every consonant but the last in a cluster sits smaller, above the final one. The underlying Unicode text stays the technically correct consonant+virama+consonant sequence — use "Copy Brahmi text" (the button relabels per script) to get that plain sequence for pasting elsewhere.
+    </p>
+    <p class="note">
+      <strong style="color:var(--ink);">On Kharoshthi specifically:</strong> it runs right to left, so its output is right-aligned here. It is also an unusual case even among abugidas — it has only one independent vowel letter; every other vowel (i, u, e, o, and their long forms) is built by combining that letter with a vowel sign, the way this tool constructs it for a vowel at the start of a syllable. Unicode's Kharoshthi block also has no letter for a velar nasal (ṅ) or a voiced aspirated palatal (jha) — gaps in the real historical script, not an oversight here — so names needing those sounds fall back to the nearest available letter (n, j), and "ai"/"au" are approximated with the nearest attested vowel sign (e, o) since Kharoshthi never encoded them as distinct signs.
+    </p>
+    <p class="note">
+      <strong style="color:var(--ink);">On "t", "d" and nasals:</strong> a plain English "t"/"d" is mapped to the dental consonant, not the retroflex one — the right default for Sanskrit-derived names (so "Dhruti" gets a dental, not retroflex, "t"). Nasals also assimilate the way they do in real Sanskrit: "n" before a k/g becomes ṅ, before c/j becomes ñ, before p/b becomes m, and so on, matching words like saṅgīta or ananta rather than losing or misreading the following consonant.
+    </p>
+    <p class="note">
+      Some English sounds (like a hard "th") have no exact equivalent in these scripts and are mapped to the nearest match, and English spelling itself is sometimes irregular (e.g. "Singh") in ways no simple rule can fully resolve — so treat the result as a phonetic approximation rather than an epigraphically precise rendering.
+    </p>
+  </details>
+</div>
+
+<script>
+// ===================== Script definitions =====================
+// Codepoints verified against each script's own Unicode block (Unicode core
+// spec ch.14 plus the Brahmi, Grantha, Modi and Kharoshthi code charts).
+// ind/m are arrays of codepoints: most scripts need only one, but Kharoshthi
+// builds several vowels by combining its single vowel letter with a sign.
+const SCRIPTS = {
+  brahmi: {
+    label: 'Brahmi', font: '"Noto Sans Brahmi", sans-serif', rtl: false,
+    virama: [0x11046],
+    CONS: {
+      ka:0x11013,kha:0x11014,ga:0x11015,gha:0x11016,nga:0x11017,
+      ca:0x11018,cha:0x11019,ja:0x1101A,jha:0x1101B,nya:0x1101C,
+      tta:0x1101D,ttha:0x1101E,dda:0x1101F,ddha:0x11020,nna:0x11021,
+      ta:0x11022,tha:0x11023,da:0x11024,dha:0x11025,na:0x11026,
+      pa:0x11027,pha:0x11028,ba:0x11029,bha:0x1102A,ma:0x1102B,
+      ya:0x1102C,ra:0x1102D,la:0x1102E,va:0x1102F,
+      sha:0x11030,ssa:0x11031,sa:0x11032,ha:0x11033
+    },
+    VOW: {
+      a:{ind:[0x11005],m:null}, aa:{ind:[0x11006],m:[0x11038]},
+      i:{ind:[0x11007],m:[0x1103A]}, ii:{ind:[0x11008],m:[0x1103B]},
+      u:{ind:[0x11009],m:[0x1103C]}, uu:{ind:[0x1100A],m:[0x1103D]},
+      e:{ind:[0x1100F],m:[0x11042]}, ai:{ind:[0x11010],m:[0x11043]},
+      o:{ind:[0x11011],m:[0x11044]}, au:{ind:[0x11012],m:[0x11045]}
+    }
+  },
+  grantha: {
+    label: 'Grantha', font: '"Noto Sans Grantha", sans-serif', rtl: false,
+    virama: [0x1134D],
+    CONS: {
+      ka:0x11315,kha:0x11316,ga:0x11317,gha:0x11318,nga:0x11319,
+      ca:0x1131A,cha:0x1131B,ja:0x1131C,jha:0x1131D,nya:0x1131E,
+      tta:0x1131F,ttha:0x11320,dda:0x11321,ddha:0x11322,nna:0x11323,
+      ta:0x11324,tha:0x11325,da:0x11326,dha:0x11327,na:0x11328,
+      pa:0x1132A,pha:0x1132B,ba:0x1132C,bha:0x1132D,ma:0x1132E,
+      ya:0x1132F,ra:0x11330,la:0x11332,va:0x11335,
+      sha:0x11336,ssa:0x11337,sa:0x11338,ha:0x11339
+    },
+    VOW: {
+      a:{ind:[0x11305],m:null}, aa:{ind:[0x11306],m:[0x1133E]},
+      i:{ind:[0x11307],m:[0x1133F]}, ii:{ind:[0x11308],m:[0x11340]},
+      u:{ind:[0x11309],m:[0x11341]}, uu:{ind:[0x1130A],m:[0x11342]},
+      e:{ind:[0x1130F],m:[0x11347]}, ai:{ind:[0x11310],m:[0x11348]},
+      o:{ind:[0x11313],m:[0x1134B]}, au:{ind:[0x11314],m:[0x1134C]}
+    }
+  },
+  modi: {
+    label: 'Modi', font: '"Noto Sans Modi", sans-serif', rtl: false,
+    virama: [0x1163F],
+    CONS: {
+      ka:0x1160E,kha:0x1160F,ga:0x11610,gha:0x11611,nga:0x11612,
+      ca:0x11613,cha:0x11614,ja:0x11615,jha:0x11616,nya:0x11617,
+      tta:0x11618,ttha:0x11619,dda:0x1161A,ddha:0x1161B,nna:0x1161C,
+      ta:0x1161D,tha:0x1161E,da:0x1161F,dha:0x11620,na:0x11621,
+      pa:0x11622,pha:0x11623,ba:0x11624,bha:0x11625,ma:0x11626,
+      ya:0x11627,ra:0x11628,la:0x11629,va:0x1162A,
+      sha:0x1162B,ssa:0x1162C,sa:0x1162D,ha:0x1162E
+    },
+    VOW: {
+      a:{ind:[0x11600],m:null}, aa:{ind:[0x11601],m:[0x11630]},
+      i:{ind:[0x11602],m:[0x11631]}, ii:{ind:[0x11603],m:[0x11632]},
+      u:{ind:[0x11604],m:[0x11633]}, uu:{ind:[0x11605],m:[0x11634]},
+      e:{ind:[0x1160A],m:[0x11639]}, ai:{ind:[0x1160B],m:[0x1163A]},
+      o:{ind:[0x1160C],m:[0x1163B]}, au:{ind:[0x1160D],m:[0x1163C]}
+    }
+  },
+  kharoshthi: {
+    label: 'Kharoshthi', font: '"Noto Sans Kharoshthi", sans-serif', rtl: true,
+    virama: [0x10A3F],
+    // Kharoshthi has no distinct letters for ṅa or jha; the nearest
+    // available consonants (na, ja) stand in — a real gap in the historical
+    // script's encoding, not an approximation invented here.
+    CONS: {
+      ka:0x10A10,kha:0x10A11,ga:0x10A12,gha:0x10A13,nga:0x10A23,
+      ca:0x10A15,cha:0x10A16,ja:0x10A17,jha:0x10A17,nya:0x10A19,
+      tta:0x10A1A,ttha:0x10A1B,dda:0x10A1C,ddha:0x10A1D,nna:0x10A1E,
+      ta:0x10A1F,tha:0x10A20,da:0x10A21,dha:0x10A22,na:0x10A23,
+      pa:0x10A24,pha:0x10A25,ba:0x10A26,bha:0x10A27,ma:0x10A28,
+      ya:0x10A29,ra:0x10A2A,la:0x10A2B,va:0x10A2C,
+      sha:0x10A2D,ssa:0x10A2E,sa:0x10A2F,ha:0x10A31
+    },
+    // Kharoshthi has just one independent vowel letter (A, U+10A00); every
+    // other vowel is built by combining it with a vowel sign, and a length
+    // mark (U+10A0C) makes a vowel long. There are no separate signs for
+    // ai/au, so the nearest attested sign (e/o) stands in.
+    VOW: {
+      a:{ind:[0x10A00],m:null},
+      aa:{ind:[0x10A00,0x10A0C],m:[0x10A0C]},
+      i:{ind:[0x10A00,0x10A01],m:[0x10A01]},
+      ii:{ind:[0x10A00,0x10A01,0x10A0C],m:[0x10A01,0x10A0C]},
+      u:{ind:[0x10A00,0x10A02],m:[0x10A02]},
+      uu:{ind:[0x10A00,0x10A02,0x10A0C],m:[0x10A02,0x10A0C]},
+      e:{ind:[0x10A00,0x10A05],m:[0x10A05]},
+      ai:{ind:[0x10A00,0x10A05],m:[0x10A05]},
+      o:{ind:[0x10A00,0x10A06],m:[0x10A06]},
+      au:{ind:[0x10A00,0x10A06],m:[0x10A06]}
+    }
+  }
+};
+
+// greedy, longest-match-first token table: [pattern, kind, ref]
+// kind 'V' -> ref is a key into VOW ; kind 'C' -> ref is a key into CONS ; kind 'CC' -> two consonant keys in sequence
+const TABLE = [
+  ["tch","C","cha"],["dge","C","ja"],
+  ["augh","V","au"],["ough","V","o"],["igh","V","ai"],
+  ["shh","C","sha"],
+  ["kh","C","kha"],["gh","C","gha"],["ch","C","cha"],["jh","C","jha"],
+  ["th","C","tha"],["dh","C","dha"],["ph","C","pha"],["sh","C","sha"],
+  ["ck","C","ka"],["qu","CC",["ka","va"]],
+  ["wh","C","va"],["ks","CC",["ka","sa"]],["x","CC",["ka","sa"]],
+  ["ee","V","ii"],["oo","V","uu"],["ai","V","ai"],
+  ["ei","V","e"],["oi","V","au"],
+  ["ou","V","au"],["ow","V","au"],["ea","V","e"],["oa","V","o"],
+  ["aa","V","aa"],
+  ["a","V","a"],["e","V","e"],["i","V","i"],["o","V","o"],["u","V","u"],
+  ["k","C","ka"],["g","C","ga"],["j","C","ja"],["t","C","ta"],["d","C","da"],
+  ["n","C","na"],["p","C","pa"],["f","C","pha"],["b","C","ba"],["m","C","ma"],
+  ["r","C","ra"],["l","C","la"],["v","C","va"],["w","C","va"],
+  ["s","C","sa"],["z","C","ja"],["h","C","ha"],["q","C","ka"],
+  ["c","C","ka"]
+];
+// 'c' before e/i/y should soften to 's' — handled as special-case before table lookup
+
+// Sanskrit nasal assimilation: a nasal followed directly by a stop takes that
+// stop's place of articulation — ṅ before velars, ñ before palatals,
+// ṇ before retroflexes, n before dentals, m before labials. This is about
+// Indic phonology in general, so it applies the same way whichever of the
+// four scripts the result is rendered into.
+const NASAL_FOR_STOP = {
+  ka:'nga',kha:'nga',ga:'nga',gha:'nga',
+  ca:'nya',cha:'nya',ja:'nya',jha:'nya',
+  tta:'nna',ttha:'nna',dda:'nna',ddha:'nna',
+  ta:'na',tha:'na',da:'na',dha:'na',
+  pa:'ma',pha:'ma',ba:'ma',bha:'ma'
+};
+function assimilateNasals(toks){
+  for(let i=0;i<toks.length-1;i++){
+    const [k,ref] = toks[i];
+    if(k==='C' && (ref==='na' || ref==='ma')){
+      const next = toks[i+1];
+      if(next[0]==='C' && NASAL_FOR_STOP[next[1]]) toks[i] = ['C', NASAL_FOR_STOP[next[1]]];
+    }
+  }
+  return toks;
+}
+
+function tokenize(word){
+  const toks = [];
+  let i = 0;
+  while(i < word.length){
+    if(word[i]==='c' && /[eiy]/.test(word[i+1]||'')){ toks.push(["C","sa"]); i++; continue; }
+    if(word[i]==='y'){
+      // "y" is genuinely ambiguous in English spelling: an onset consonant (Priya,
+      // Tanya), a syllable-final consonant carrying its own inherent vowel (the
+      // very common Indic "-ay" ending: Sanjay, Vijay, Ajay, Uday = सञ्जय, विजय,
+      // अजय, उदय — not an "ai" diphthong), or a long-i vowel (Judy, Lucy, Amy).
+      const prev = word[i-1] || '', next = word[i+1] || '';
+      if(/[aeiou]/.test(next)){ toks.push(["C","ya"]); i++; continue; }
+      if(/[aeiou]/.test(prev)){ toks.push(["C","ya"]); toks.push(["V","a"]); i++; continue; }
+      toks.push(["V","i"]); i++; continue;
+    }
+    let matched = false;
+    for(const [pat,kind,ref] of TABLE){
+      if(word.startsWith(pat, i)){
+        if(kind==="CC"){ toks.push(["C",ref[0]]); toks.push(["C",ref[1]]); }
+        else toks.push([kind, ref]);
+        i += pat.length; matched = true; break;
+      }
+    }
+    if(!matched) i++;
+  }
+  return toks;
+}
+
+function dropSilentE(word){
+  if(word.length > 2 && word.endsWith('e')){
+    const body = word.slice(0,-1);
+    if(/[bcdfghjklmnpqrstvwxyz]$/.test(body) && /[aeiouy]/.test(body.slice(0,-1))){
+      return body;
+    }
+  }
+  return word;
+}
+
+// Turn a word's tokens into syllable groups: {consonants:[names...], vowel:key|null}
+// A group with 2+ consonants is a true jodakshara (conjunct cluster).
+function groupSyllables(toks){
+  const groups = [];
+  let cluster = [];
+  for(const [kind, ref] of toks){
+    if(kind === 'C'){ cluster.push(ref); }
+    else { groups.push({consonants: cluster, vowel: ref}); cluster = []; }
+  }
+  if(cluster.length) groups.push({consonants: cluster, vowel: null}); // trailing, no vowel follows
+  return groups;
+}
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function cps(arr){ return String.fromCodePoint(...arr); }
+
+// Plain, linear Unicode text — the technically correct consonant+virama+consonant sequence.
+function groupToPlain(g, script){
+  const S = SCRIPTS[script];
+  let out = '';
+  for(let i=0;i<g.consonants.length;i++){
+    if(i>0) out += cps(S.virama);
+    out += cps([S.CONS[g.consonants[i]]]);
+  }
+  if(g.consonants.length === 0){
+    out += cps(S.VOW[g.vowel].ind);
+  } else if(g.vowel === null){
+    out += cps(S.virama);
+  } else if(S.VOW[g.vowel].m){
+    out += cps(S.VOW[g.vowel].m);
+  }
+  return out;
+}
+
+// Display HTML — stacks conjunct clusters visually since none of these
+// historical-script web fonts implement real conjunct ligatures yet.
+function groupToHtml(g, script){
+  const S = SCRIPTS[script];
+  if(g.consonants.length === 0){
+    return escapeHtml(cps(S.VOW[g.vowel].ind));
+  }
+  if(g.consonants.length === 1){
+    let s = cps([S.CONS[g.consonants[0]]]);
+    s += (g.vowel === null) ? cps(S.virama) : (S.VOW[g.vowel].m ? cps(S.VOW[g.vowel].m) : '');
+    return escapeHtml(s);
+  }
+  // true conjunct: stack all but the last consonant above the final (base) consonant
+  const subs = g.consonants.slice(0,-1).map(c => cps([S.CONS[c]]));
+  let base = cps([S.CONS[g.consonants[g.consonants.length-1]]]);
+  base += (g.vowel === null) ? cps(S.virama) : (S.VOW[g.vowel].m ? cps(S.VOW[g.vowel].m) : '');
+  let html = '<span class="jodak">';
+  for(const s of subs) html += '<span class="jd-sub">'+escapeHtml(s)+'</span>';
+  html += '<span class="jd-base">'+escapeHtml(base)+'</span></span>';
+  return html;
+}
+
+function transliterateWord(raw, script){
+  let word = raw.toLowerCase().replace(/[^a-z]/g,'');
+  if(!word) return {html:'', plain:'', romanish:''};
+  word = dropSilentE(word);
+  const toks = assimilateNasals(tokenize(word));
+  const groups = groupSyllables(toks);
+  const html = groups.map(g=>groupToHtml(g, script)).join('');
+  const plain = groups.map(g=>groupToPlain(g, script)).join('');
+  const roman = groups.map(g => (g.consonants.join('').replace(/a/g,'') || '') + (g.vowel||'')).join('·');
+  return {html, plain, romanish: roman};
+}
+
+function render(){
+  const val = document.getElementById('nameInput').value.trim();
+  const script = document.getElementById('scriptSelect').value;
+  const S = SCRIPTS[script];
+  const card = document.getElementById('outCard');
+  const bd = document.getElementById('breakdown');
+  const copyRow = document.getElementById('copyRow');
+  const printName = document.getElementById('printOriginalName');
+  const copyBtn = document.getElementById('copyBtn');
+
+  card.classList.toggle('rtl', !!S.rtl);
+  copyBtn.textContent = 'Copy ' + S.label + ' text';
+
+  if(!val){
+    card.innerHTML = '<span class="placeholder">Start typing above…</span>';
+    bd.textContent=''; copyRow.style.display='none'; printName.textContent=''; return;
+  }
+  const words = val.split(/\s+/).map(w => transliterateWord(w, script));
+  const html = words.map(w=>w.html).join(' ');
+  const plain = words.map(w=>w.plain).join(' ');
+  card.innerHTML = '<span class="script-out" style="font-family:'+S.font+';'+(S.rtl?'direction:rtl;':'')+'">'+(html || '—')+'</span>';
+  bd.textContent = words.map(w=>w.romanish).join('  /  ');
+  copyRow.style.display = plain ? 'flex' : 'none';
+  document.getElementById('contactRow').style.display = plain ? 'flex' : 'none';
+  copyRow.dataset.plain = plain;
+  printName.textContent = plain ? ('Name: ' + val + '  (' + S.label + ')') : '';
+}
+document.getElementById('nameInput').addEventListener('input', render);
+document.getElementById('scriptSelect').addEventListener('change', render);
+
+document.getElementById('copyBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('copyBtn');
+  const text = document.getElementById('copyRow').dataset.plain || '';
+  try{
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(()=>{ btn.textContent = old; }, 1400);
+  }catch(e){ btn.textContent = 'Could not copy'; }
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=>{
+  window.print();
+});
+
+// Build a link back to this page that carries the name + script as query
+// parameters, so whoever opens it sees the real rendered glyphs — loaded via
+// the same Google Fonts webfont this page uses — instead of depending on the
+// recipient's own device having a Brahmi/Grantha/Modi/Kharoshthi font
+// installed, which almost none do.
+function buildShareUrl(val, script){
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.searchParams.set('name', val);
+  url.searchParams.set('script', script);
+  return url.toString();
+}
+
+// mailto:/sms: links are handed off to whatever mail/messaging app is
+// installed — this page can't send anything itself, there's no server here.
+// Two things make this more reliable than a plain location.href assignment:
+// a real <a> click (browsers treat it as a genuine link navigation, not a
+// script redirect) opened with target="_blank" so it resolves in a fresh,
+// unsandboxed browsing context rather than inside this page's own frame.
+function openExternal(href){
+  const a = document.createElement('a');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+document.getElementById('emailBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('nameInput').value.trim();
+  const script = document.getElementById('scriptSelect').value;
+  const S = SCRIPTS[script];
+  const plain = document.getElementById('copyRow').dataset.plain || '';
+  if(!val || !plain) return;
+  const to = document.getElementById('emailTo').value.trim();
+  const shareUrl = buildShareUrl(val, script);
+  const subject = val + ' in ' + S.label;
+  const body =
+    'Open this link to see "' + val + '" written in ' + S.label + ' — it loads the right font ' +
+    'automatically, so it displays correctly on any device, with no special font needed:\n\n' +
+    shareUrl + '\n\n' +
+    'If you just want the raw text to paste elsewhere, here it is (it will only show ' +
+    'correctly if ' + S.label + ' is installed, so most apps will show boxes):\n' +
+    plain;
+  const mailto = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  openExternal(mailto);
+});
+
+document.getElementById('smsBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('nameInput').value.trim();
+  const script = document.getElementById('scriptSelect').value;
+  const S = SCRIPTS[script];
+  const plain = document.getElementById('copyRow').dataset.plain || '';
+  if(!val || !plain) return;
+
+  const isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
+  if(!isMobile){
+    alert('Texting only works from a phone with a messaging app — open this page on your phone to send it that way. On a computer, try "Email it" instead.');
+    return;
+  }
+
+  const number = document.getElementById('phoneTo').value.trim();
+  const shareUrl = buildShareUrl(val, script);
+  // Kept short on purpose: a long multi-line SMS with a font-dependent glyph
+  // string is exactly what breaks on the recipient's phone, so lead with the
+  // link (which always renders right) and leave the raw text out entirely.
+  const body = '"' + val + '" in ' + S.label + ': ' + shareUrl;
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const sep = isIOS ? '&' : '?';
+  const sms = 'sms:' + encodeURIComponent(number) + sep + 'body=' + encodeURIComponent(body);
+  openExternal(sms);
+});
+
+// If this page was opened via one of the links above, render straight away.
+(function loadFromShareUrl(){
+  const params = new URLSearchParams(window.location.search);
+  const n = params.get('name');
+  const s = params.get('script');
+  if(s && SCRIPTS[s]) document.getElementById('scriptSelect').value = s;
+  if(n){
+    document.getElementById('nameInput').value = n;
+    render();
+  }
+})();
+
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+});
+</script>
+</body>
+</html>
